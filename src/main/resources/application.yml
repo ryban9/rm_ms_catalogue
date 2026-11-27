@@ -47,3 +47,14 @@ app:
     storage-bucket: productos
   cors:
     allowed-origin: ${FRONTEND_ORIGIN:http://localhost:4200}
+
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+springdoc:
+  paths-to-match: /api/v1/**

@@ -61,6 +61,12 @@ public class ProductoService {
                 .toList();
     }
 
+    @Transactional(readOnly=true)
+    public ProductoResponse obtenerAdministracion(UUID id){
+        return toResponse(productos.findByIdAndNegocio_Id(id,NegocioContext.getRequired())
+                .orElseThrow(()->new ResourceNotFoundException("No se encontró el producto.")));
+    }
+
     @Transactional(readOnly = true)
     public List<ProductoResponse> listarCatalogo(UUID categoriaId) {
         return productos.listarCatalogo(NegocioContext.getRequired(), categoriaId)
@@ -84,6 +90,7 @@ public class ProductoService {
         Producto producto = new Producto(negocios.getReferenceById(negocioId), categoria, codigo, request.nombre().trim(), request.descripcion(),
                 request.precioReferencial(), bool(request.publicado(), false), bool(request.personalizable(), false),
                 bool(request.controlaStock(), true));
+        if (request.destacado() != null) producto.definirDestacado(request.destacado());
         Producto guardado = productos.save(producto);
         return toResponse(guardado);
     }
@@ -97,6 +104,7 @@ public class ProductoService {
         producto.actualizar(resolverCategoria(request.categoriaId()), codigo, request.nombre().trim(), request.descripcion(),
                 request.precioReferencial(), bool(request.publicado(), false), bool(request.personalizable(), false),
                 bool(request.controlaStock(), true), bool(request.activo(), producto.isActivo()));
+        if (request.destacado() != null) producto.definirDestacado(request.destacado());
         Producto guardado = productos.save(producto);
         return toResponse(guardado);
     }
@@ -277,6 +285,8 @@ public class ProductoService {
         List<ProductoImagen> imagenesProducto =
                 imagenes.findByProducto_IdAndNegocio_IdOrderByOrdenAsc(producto.getId(), NegocioContext.getRequired());
 
-        return ProductoResponse.from(producto, imagenesProducto, supabaseUrl);
+        Integer stockActual = producto.isControlaStock()
+                ? productos.consultarStock(NegocioContext.getRequired(), producto.getId()) : null;
+        return ProductoResponse.from(producto, imagenesProducto, supabaseUrl, stockActual);
     }
 }

@@ -16,5 +16,6 @@ public record ProductoRequest(
         Boolean publicado,
         Boolean personalizable,
         Boolean controlaStock,
-        Boolean activo
+        Boolean activo,
+        Boolean destacado
 ) { }

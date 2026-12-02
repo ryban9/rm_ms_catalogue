@@ -10,6 +10,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface ProductoRepository extends JpaRepository<Producto, UUID> {
+    @Query(value = """
+        SELECT COALESCE((
+            SELECT stock_actual FROM rm_detalles.inventario_productos
+            WHERE negocio_id = :negocioId AND producto_id = :productoId
+        ), 0)
+        """, nativeQuery = true)
+    int consultarStock(@Param("negocioId") UUID negocioId, @Param("productoId") UUID productoId);
     List<Producto> findByNegocio_IdOrderByNombreAsc(UUID negocioId);
     boolean existsByNegocio_IdAndCodigoIgnoreCase(UUID negocioId, String codigo);
     boolean existsByNegocio_IdAndCodigoIgnoreCaseAndIdNot(UUID negocioId, String codigo, UUID id);

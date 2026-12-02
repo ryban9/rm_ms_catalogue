@@ -19,7 +19,10 @@ public record ProductoResponse(
         boolean personalizable,
         boolean controlaStock,
         boolean activo,
-        List<ProductoImagenResponse> imagenes
+        boolean destacado,
+        List<ProductoImagenResponse> imagenes,
+        boolean sinStock,
+        Integer stockActual
 ) {
     public static ProductoResponse from(Producto producto) {
         return from(producto, List.of(), "");
@@ -29,6 +32,15 @@ public record ProductoResponse(
             Producto producto,
             List<ProductoImagen> imagenes,
             String supabaseUrl
+    ) {
+        return from(producto, imagenes, supabaseUrl, null);
+    }
+
+    public static ProductoResponse from(
+            Producto producto,
+            List<ProductoImagen> imagenes,
+            String supabaseUrl,
+            Integer stockActual
     ) {
         UUID categoriaId = producto.getCategoria() == null
                 ? null : producto.getCategoria().getId();
@@ -51,7 +63,10 @@ public record ProductoResponse(
                 producto.isPersonalizable(),
                 producto.isControlaStock(),
                 producto.isActivo(),
-                imagenesResponse
+                producto.isDestacado(),
+                imagenesResponse,
+                producto.isControlaStock() && stockActual != null && stockActual <= 0,
+                producto.isControlaStock() ? stockActual : null
         );
     }
 }

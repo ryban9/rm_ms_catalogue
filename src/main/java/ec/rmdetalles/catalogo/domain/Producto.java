@@ -47,6 +47,9 @@ public class Producto {
     private boolean publicado = false;
 
     @Column(nullable = false)
+    private boolean destacado = false;
+
+    @Column(nullable = false)
     private boolean personalizable = false;
 
     @Column(name = "controla_stock", nullable = false)
@@ -88,6 +91,8 @@ public class Producto {
     public String getDescripcion() { return descripcion; }
     public BigDecimal getPrecioReferencial() { return precioReferencial; }
     public boolean isPublicado() { return publicado; }
+    public boolean isDestacado() { return destacado; }
+    public void definirDestacado(boolean destacado) { this.destacado = destacado; }
     public boolean isPersonalizable() { return personalizable; }
     public boolean isControlaStock() { return controlaStock; }
     public boolean isActivo() { return activo; }
